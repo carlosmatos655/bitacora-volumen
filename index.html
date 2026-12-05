@@ -45,6 +45,10 @@
 .buy-head .sp{flex:1}
 .buy-bar{height:6px;border-radius:6px;background:var(--s3);overflow:hidden;margin-top:10px}
 .buy-bar i{display:block;height:100%;background:var(--grn);transition:width .2s}
+/* Guía y fotos de progreso */
+#guiaMed{scroll-margin-top:16px}#guiaMed details{border-top:1px solid var(--line);padding:12px 0}#guiaMed summary{min-height:44px;cursor:pointer;color:var(--tx)}#guiaMed li{margin:8px 0}#guiaMed ol,#guiaMed ul{padding-left:24px}#guiaMed p:last-child{margin-bottom:0}
+.foto-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.foto-slot{text-align:center}.foto-slot strong{display:block;font-size:14px;margin-bottom:8px}.foto-thumb,.foto-empty{display:grid;place-items:center;width:100%;aspect-ratio:3/4;min-height:44px;border:1px solid var(--line);border-radius:14px;background:var(--s2);color:var(--tx2);padding:0;overflow:hidden}.foto-thumb img{display:block;width:100%;height:100%;aspect-ratio:3/4;object-fit:cover}.foto-empty.btn{padding:4px;font-size:14px;color:var(--tx)}.foto-actions{display:grid;gap:4px;margin-top:8px}.foto-actions .btn{min-height:44px;padding:4px;font-size:13px}.foto-actions [data-foto-delete]{color:var(--red)}#fotoDates{flex-wrap:wrap;overflow:visible}#fotoStatus{overflow-wrap:anywhere}#fotoStatus.bad{color:var(--red)}#fotoStatus.ok{color:var(--grn)}.foto-compare{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}.foto-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.foto-pair figure{margin:0;text-align:center}.foto-pair figcaption{font-size:14px;color:var(--tx2);margin-top:8px}.foto-pair select{padding:10px 6px}
+#fotoViewer{position:fixed;inset:0;margin:0;border:0;width:100%;height:100%;max-width:none;max-height:none;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));background:var(--s1);color:var(--tx)}#fotoViewer[open]{display:flex;flex-direction:column;gap:12px}#fotoViewer::backdrop{background:var(--s1)}#fotoViewer .row{flex:none}#fotoViewer h2{font-size:22px;margin:0}#fotoViewerImg{flex:1;min-height:0;width:100%;object-fit:contain}body:has(#fotoViewer[open]){overflow:hidden}
 </style>
 </head>
 <body>
@@ -94,9 +98,29 @@
       </div></details>
     <label class="f mt">Notas<textarea id="m-notas" name="notas"></textarea></label>
     <div class="calc" id="mCalc"></div>
-<div class="ratio-scale"><span>0.40</span><span>0.50</span><span>0.60</span><div class="ratio-track"><i class="mid"></i><i id="ratioMark" hidden></i></div></div><details><summary>Cómo medir</summary><p>Sábado en ayunas, después del baño, cinta sin apretar. Toma cada medida 2 veces y anota el promedio.</p><ul><li>Cuello: bajo la nuez.</li><li>Pecho: a la altura de las tetillas.</li><li>Cintura: en la parte más estrecha.</li><li>Abdomen: a la altura del ombligo.</li><li>Cadera: en la parte más ancha.</li><li>Brazo y muslo: a mitad.</li><li>Pantorrilla: en la parte más ancha.</li></ul></details></form></div>
+<div class="ratio-scale"><span>0.40</span><span>0.50</span><span>0.60</span><div class="ratio-track"><i class="mid"></i><i id="ratioMark" hidden></i></div></div><button type="button" class="btn sec mt" id="verGuiaMed">Ver guía de medición</button></form></div>
+<div class="card" id="fotosCard"><h2>Fotos de progreso</h2><p class="muted" id="fotosLogin">Las fotos se activan al iniciar sesión.</p><div id="fotosContent" hidden></div><p class="muted" id="fotoStatus" role="status" hidden></p><input type="file" id="fotoInput" accept="image/*" hidden></div>
 <div class="card"><h2>Historial de medidas</h2><div class="chips date-chips" id="medDates"></div><p class="muted" id="medNext"></p>    <div class="scroll"><table id="tMed"><thead><tr><th>Fecha</th><th class="n">Peso</th><th class="n">Cintura</th><th class="n">Abdomen</th><th class="n">Cuello</th><th class="n">Pecho</th><th class="n">Brazo c.</th><th class="n">Muslo</th><th class="n">Cint./alt.</th><th class="n">% grasa</th><th class="n">Magra</th></tr></thead><tbody></tbody></table></div></div>
+<div class="card" id="guiaMed" tabindex="-1"><h2>Guía de medición</h2><p class="muted">Repite las mismas condiciones para comparar tu progreso.</p>
+  <details><summary>Antes de medir</summary><ul><li>Mídete el sábado por la mañana, en ayunas y después de ir al baño.</li><li>Hazlo antes de entrenar. El entrenamiento hincha el músculo durante 24-48 h.</li><li>Sigue siempre el mismo orden. Usa una cinta flexible que no se estire.</li><li>Mírate en el espejo para comprobar que la cinta quede horizontal y sin apretar la piel.</li><li>Toma cada medida 2 veces y anota el promedio.</li></ul></details>
+  <details><summary>Peso</summary><p>Pésate a diario en ayunas, después de ir al baño. Pon la balanza en una superficie dura y plana. Párate al centro, descalzo y con poca ropa, con el peso repartido entre ambos pies.</p><p>La app usa el promedio de los últimos 7 días con los registros disponibles. El peso de un día varía por agua y glucógeno.</p></details>
+  <details><summary>Dónde va la cinta</summary><ol>
+    <li><strong>Cuello.</strong> Justo debajo de la nuez, perpendicular al cuello. Párate erguido, mira al frente y relaja el cuello. Evita inclinar la cabeza o tensarlo.</li>
+    <li><strong>Pecho.</strong> A la altura de los pezones, horizontal también en la espalda. Coloca la cinta y baja los brazos a los costados. Respira tranquilo. Evita llenar los pulmones al máximo, soltar el aire a la fuerza o dejar caer la cinta atrás.</li>
+    <li><strong>Cintura.</strong> En la parte más estrecha entre la última costilla y el borde superior de la cadera. Párate con los pies juntos y mide al terminar una exhalación normal. Evita meter el abdomen o apretar la piel.</li>
+    <li><strong>Abdomen (ombligo).</strong> Pasa la cinta por el centro del ombligo, horizontal. Mantén el cuerpo erguido, el abdomen relajado y la respiración tranquila. Evita inclinarte para leer o contraer el abdomen.</li>
+    <li><strong>Cadera.</strong> Rodea la parte más prominente de los glúteos. Junta los pies, reparte el peso y relaja los glúteos. Evita poner la cinta en diagonal o medir sobre ropa abultada.</li>
+    <li><strong>Brazo relajado y contraído.</strong> Relajado: mide a mitad entre la parte superior del hombro y la cabeza del radio, junto al codo. Deja el brazo extendido al costado y la palma hacia el muslo. Evita doblar el codo o tensar el brazo. Contraído: levanta el brazo a la altura del hombro y dobla el codo a 90°. Contrae el bíceps y mide su parte más ancha, con la cinta perpendicular al brazo. Evita bajar el hombro o medir fuera de esa zona. Anota ambos valores por separado.</li>
+    <li><strong>Muslo.</strong> Marca con lapicero el punto exacto a 15 cm por encima del borde superior de la rótula. Separa un poco los pies, reparte el peso y relaja el cuádriceps. Rodea esa marca con la cinta horizontal. Evita inclinarla por la cara interna, contraer el muslo o medir justo debajo del glúteo.</li>
+    <li><strong>Pantorrilla.</strong> Busca la parte de mayor volumen. Mantén los pies paralelos, los talones apoyados y el peso repartido. Evita ponerte de puntillas o inclinar la cinta.</li>
+  </ol></details>
+  <details><summary>Ambos lados</summary><p>Por el vóleibol, mide izquierda y derecha en brazo, muslo y pantorrilla. Compara cada lado con sus registros anteriores.</p><p>Lo que importa es que la diferencia entre tu pierna izquierda (la de la lesión) y la derecha se reduzca. Si crece o hay dolor, consulta a un fisioterapeuta.</p></details>
+  <details><summary>Fotos de progreso</summary><ul><li>Usa una pared neutra, sin objetos de fondo.</li><li>Repite la misma luz. Si es natural, haz las fotos a la misma hora.</li><li>Pon el celular en un soporte a la altura del ombligo/pecho, a 2-3 m. Usa el temporizador.</li><li>Usa la misma ropa en cada sesión.</li><li>Toma 3 poses relajadas, sin contraer: frente, perfil y espalda. Mantén los brazos a los costados y repite el mismo lado para el perfil.</li><li>Repite las fotos cada 4 semanas.</li></ul></details>
+  <details><summary>Cómo leer los números</summary><p>Cintura/altura: la meta es menor que 0.50.</p><p>El porcentaje de grasa por el método US Navy tiene un margen de ±3-4 puntos. Úsalo para ver la tendencia, no como un valor exacto.</p></details>
+  <details><summary>Frecuencia</summary><ul><li>Peso: diario.</li><li>Perímetros: cada 2 semanas, el sábado por la mañana.</li><li>Fotos: cada 4 semanas.</li></ul></details>
+</div>
 </section>
+<dialog id="fotoViewer" aria-labelledby="fotoViewerTitle"><div class="row"><h2 class="sp" id="fotoViewerTitle">Foto de progreso</h2><button type="button" class="btn sec" id="fotoViewerClose" autofocus>Cerrar</button></div><img id="fotoViewerImg" alt=""></dialog>
 <section id="v-progreso" hidden aria-labelledby="screenTitle">  <div class="kpis mt" id="kpis"></div><div class="card" id="constancia"></div><div class="card" id="streak"></div><div class="card" id="fuerza"><div class="card-heading"><svg class="icon" aria-hidden="true"><use href="#i-trophy"></use></svg><h3>Fuerza y récords</h3></div><div id="fxTop"></div><label class="f" id="fxPick">Ejercicio<select id="fxSel"></select></label><div id="fxFig"><div class="fig" style="min-height:200px"><svg id="chFx" role="img" aria-label="Fuerza estimada por sesión del ejercicio elegido"></svg></div><div class="leg"><span><i style="background:var(--org)"></i>1RM estimado por sesión (kg)</span></div></div><div class="fx-list" id="fxList"></div></div>
   <div class="card"><h3>Notas de Claude</h3><div id="notas"><p class="muted">Todavía no hay revisiones. Cuando me pidas en el chat que revise tu avance, dejo aquí el resumen y los ajustes.</p></div></div>
   <div class="card"><h3>Peso en ayunas</h3>
@@ -139,6 +163,7 @@ const MES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","
 const MED_FECHAS = ["2026-12-19","2027-01-02","2027-01-16","2027-01-30"];
 const S = {diario:new Map(), gym:new Map(), medidas:new Map(), rev:new Map(), compras:new Map()};
 let prof = {...DEF}, db = null;
+let SBC=null,SBU=null;
 
 const $ = (s,r=document)=>r.querySelector(s), $$ = (s,r=document)=>[...r.querySelectorAll(s)];
 const esc = v=>String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -325,7 +350,7 @@ const markerFields={cuello:'cuello',pecho:'pecho',cintura:'cintura',abdomen:'abd
 $('#bodyMarkers').innerHTML=Object.entries(MARKERS).map(([n,[x,y]],i)=>`<button type="button" class="marker" data-marker="${n}" style="left:${x}%;top:${y}%" aria-label="${i+1}. Medir ${n}">${i+1}</button>`).join('');
 const fM=$('#fMed');let mDate=todayIso(),mDirty=false,mBase='';fM.elements.fecha.value=mDate;
 const pesoSem=iso=>avg([...Array(7)].map((_,i)=>(S.diario.get(isoOf(dn(iso)-i))||{}).peso));
-function fillMed(){const d=S.medidas.get(mDate);fillForm(fM,d||{peso:isNum(pesoSem(mDate))?Number(pesoSem(mDate).toFixed(1)):null});mBase=formKey(fM);mDirty=false;calcMed()}
+function fillMed(){const d=S.medidas.get(mDate);fillForm(fM,d||{peso:isNum(pesoSem(mDate))?Number(pesoSem(mDate).toFixed(1)):null});mBase=formKey(fM);mDirty=false;calcMed();renderFotos()}
 function calcMed(){const o=readForm(fM),bf=navy(o),wh=isNum(o.cintura)&&prof.altura>0?o.cintura/prof.altura:null;$('#mCalc').innerHTML=`<div><span class="big">${nf(wh,2)}</span>Cintura / altura (meta &lt; 0.50)</div><div><span class="big">${bf==null?'—':bf.toFixed(1)+'%'}</span>Grasa estimada (US Navy)</div><div><span class="big">${bf!=null&&isNum(o.peso)?(o.peso*(1-bf/100)).toFixed(1)+' kg':'—'}</span>Masa magra estimada</div>`;$('#ratioMark').hidden=!isNum(wh);if(isNum(wh))$('#ratioMark').style.left=clamp((wh-.4)/.2*100,0,100)+'%'}
 fM.elements.fecha.addEventListener('change',()=>{if(okIso(fM.elements.fecha.value)){mDate=fM.elements.fecha.value;fillMed();renderHdr();updateSave()}});
 fM.addEventListener('input',e=>{if(e.target.name!=='fecha'){mDirty=formKey(fM)!==mBase;calcMed();updateSave()}});
@@ -333,6 +358,88 @@ fM.addEventListener('submit',async e=>{e.preventDefault();if($('#bMed').disabled
 $('#bodyMarkers').addEventListener('click',e=>{const b=e.target.closest('[data-marker]');if(b){const field=fM.elements[markerFields[b.dataset.marker]];field.focus({preventScroll:true});field.scrollIntoView({behavior:motion()?'smooth':'auto',block:'center'})}});
 fM.addEventListener('focusin',e=>{const n=e.target.name;for(const b of $$('.marker')){const active=markerFields[b.dataset.marker]===n||(b.dataset.marker==='brazo'&&n?.startsWith('brazo_'))||(b.dataset.marker==='muslo'&&n?.startsWith('muslo_'))||(b.dataset.marker==='pantorrilla'&&n?.startsWith('pant_'));b.classList.toggle('active',active)}});
 $('#medDates').innerHTML=MED_FECHAS.map(d=>`<span>${esc(fD(d))}</span>`).join('');
+
+/* Fotos privadas: listado y URLs firmadas solo en memoria. */
+const FOTO_POSES={frente:'Frente',perfil:'Perfil',espalda:'Espalda'},fotoUrls=new Map();
+let fotos=[],fotosLoaded=false,fotosLoading=false,fotoBusy=false,fotoPick=null,fotoBefore='',fotoAfter='',fotoPose='frente',fotoRender=0,fotoRevision=0,fotoSigning=null;
+const fotoDate=d=>`${fD(d)} ${d.slice(0,4)}`;
+const fotoFor=(date,pose)=>fotos.find(x=>x.date===date&&x.pose===pose);
+const fotoUrl=path=>{const c=fotoUrls.get(path);return c&&Date.now()-c.at<50*60*1000?c.url:null};
+function fotoStatus(message='',kind=''){const el=$('#fotoStatus');el.hidden=!message;el.textContent=message;el.className='muted '+kind;if(kind==='bad')setSt(message,'bad')}
+function fotoImage(date,pose){const entry=fotoFor(date,pose),url=entry&&fotoUrl(entry.path),alt=`${FOTO_POSES[pose]} · ${fotoDate(date)}`;
+  return url?`<button type="button" class="foto-thumb" data-foto-open="${esc(entry.path)}" aria-label="Ampliar foto: ${esc(alt)}"><img src="${esc(url)}" alt="${esc(alt)}" loading="lazy" decoding="async"></button>`:`<div class="foto-empty muted">${entry?'Cargando foto…':'Sin foto'}</div>`}
+function paintFotos(){const enabled=!!(SBC&&SBU);$('#fotosLogin').hidden=enabled;$('#fotosContent').hidden=!enabled;if(!enabled){$('#fotoStatus').hidden=true;return}
+  const dates=[...new Set(fotos.map(x=>x.date))].sort(),disabled=fotoBusy||fotosLoading||!fotosLoaded?' disabled':'';
+  if(!dates.includes(fotoBefore))fotoBefore=dates[0]||'';if(!dates.includes(fotoAfter))fotoAfter=dates[dates.length-1]||'';
+  const options=selected=>dates.map(d=>`<option value="${d}"${selected===d?' selected':''}>${esc(fotoDate(d))}</option>`).join('');
+  $('#fotosContent').innerHTML=`<p class="muted">Fecha activa: <strong>${esc(fotoDate(mDate))}</strong></p><div class="foto-grid">`+Object.entries(FOTO_POSES).map(([pose,label])=>`<div class="foto-slot"><strong>${label}</strong>${fotoFor(mDate,pose)?fotoImage(mDate,pose)+`<div class="foto-actions"><button type="button" class="btn sec" data-foto-add="${pose}" aria-label="Cambiar foto de ${label}"${disabled}>Cambiar</button><button type="button" class="btn sec" data-foto-delete="${pose}" aria-label="Borrar foto de ${label}"${disabled}>Borrar</button></div>`:`<button type="button" class="foto-empty btn sec" data-foto-add="${pose}" aria-label="Agregar foto de ${label}"${disabled}>Agregar</button>`}</div>`).join('')+`</div><div class="chips" id="fotoDates" aria-label="Fechas con fotos">${dates.slice().reverse().map(d=>`<button type="button" data-foto-date="${d}" aria-pressed="${mDate===d}">${esc(fotoDate(d))}</button>`).join('')}</div>`+
+    (!fotosLoaded&&!fotosLoading?'<button type="button" class="btn sec" data-foto-retry>Reintentar carga</button>':'')+
+    (dates.length<2?'':`<div class="foto-compare"><h3>Comparar</h3><div class="foto-pair"><label class="f">Antes<select id="fotoBefore">${options(fotoBefore)}</select></label><label class="f">Después<select id="fotoAfter">${options(fotoAfter)}</select></label></div><div class="chips" aria-label="Pose para comparar">${Object.entries(FOTO_POSES).map(([pose,label])=>`<button type="button" data-foto-pose="${pose}" aria-pressed="${fotoPose===pose}">${label}</button>`).join('')}</div><div class="foto-pair">${[fotoBefore,fotoAfter].map(d=>`<figure>${fotoImage(d,fotoPose)}<figcaption>${esc(fotoDate(d))}</figcaption></figure>`).join('')}</div></div>`)}
+async function signFotos(paths){
+  // Serializa firmas y descarta resultados anteriores a una subida o un borrado.
+  while(fotoSigning)await fotoSigning;
+  const missing=[...new Set(paths)].filter(path=>!fotoUrl(path));if(!missing.length)return;
+  const revision=fotoRevision;
+  fotoSigning=(async()=>{const {data,error}=await SBC.storage.from('fotos').createSignedUrls(missing,3600);if(error)throw error;if(revision!==fotoRevision)return;
+    const at=Date.now();for(const item of data||[]){if(item.signedUrl&&!item.error&&missing.includes(item.path))fotoUrls.set(item.path,{url:item.signedUrl,at})}
+    if(missing.some(path=>!fotoUrl(path)))throw new Error('No se pudieron abrir todas las fotos.');})();
+  try{await fotoSigning}finally{fotoSigning=null}}
+async function renderFotos(){const version=++fotoRender;paintFotos();if(!SBC||!SBU||!fotosLoaded)return;
+  const paths=Object.keys(FOTO_POSES).map(p=>fotoFor(mDate,p)?.path);for(const d of [fotoBefore,fotoAfter])paths.push(fotoFor(d,fotoPose)?.path);
+  try{await signFotos(paths.filter(Boolean));if(version===fotoRender)paintFotos()}
+  catch(e){if(version===fotoRender)fotoStatus('No se pudieron cargar las fotos: '+(e.message||'revisa tu conexión.'),'bad')}}
+async function loadFotos(){if(!SBC||!SBU||fotosLoading)return;fotosLoading=true;renderFotos();
+  try{const {data,error}=await SBC.storage.from('fotos').list(SBU,{limit:1000,sortBy:{column:'name',order:'asc'}});if(error)throw error;const hadComparison=new Set(fotos.map(x=>x.date)).size>=2;
+    fotos=(data||[]).flatMap(x=>{const m=/^(\d{4}-\d{2}-\d{2})_(frente|perfil|espalda)\.(webp|jpg|jpeg|png)$/.exec(x.name);return m&&okIso(m[1])?[{date:m[1],pose:m[2],path:`${SBU}/${x.name}`,updated:x.updated_at||x.created_at||''}]:[]}).sort((a,b)=>b.updated.localeCompare(a.updated)||a.path.localeCompare(b.path));
+    if(!hadComparison){fotoBefore='';fotoAfter=''}const paths=new Set(fotos.map(x=>x.path));for(const path of fotoUrls.keys())if(!paths.has(path))fotoUrls.delete(path);fotosLoaded=true;
+  }catch(e){fotosLoaded=false;throw e}finally{fotosLoading=false;renderFotos()}}
+async function refreshFotos(){fotoStatus('Cargando fotos…');try{await loadFotos();if($('#fotoStatus').className!=='muted bad')fotoStatus()}catch(e){fotoStatus('No se pudo cargar el listado: '+(e.message||'revisa tu conexión.'),'bad')}}
+async function compressFoto(file){let source,objectUrl;const canvas=document.createElement('canvas');
+  try{if(typeof createImageBitmap==='function'){try{source=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){/* El decodificador de <img> cubre formatos adicionales de Safari. */}}
+    if(!source){objectUrl=URL.createObjectURL(file);source=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('No se pudo leer la imagen. Prueba con JPG, PNG o WebP.'));img.src=objectUrl})}
+    const width=source.naturalWidth||source.width,height=source.naturalHeight||source.height;if(!width||!height)throw new Error('La imagen no tiene un tamaño válido.');
+    const scale=Math.min(1,1280/Math.max(width,height));canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));
+    const ctx=canvas.getContext('2d');if(!ctx)throw new Error('No se pudo preparar la imagen.');ctx.drawImage(source,0,0,canvas.width,canvas.height);
+    const blobFor=(type,quality)=>new Promise(resolve=>canvas.toBlob(resolve,type,quality));let blob=await blobFor('image/webp',0.82);
+    if(!blob||blob.type!=='image/webp')blob=await blobFor('image/jpeg',0.85);
+    if(!blob||!['image/webp','image/jpeg'].includes(blob.type))throw new Error('No se pudo comprimir la imagen.');
+    if(blob.size>3*1024*1024)throw new Error('La foto comprimida supera los 3 MB. Elige una imagen más pequeña.');return blob;
+  }finally{if(source&&typeof source.close==='function')source.close();if(objectUrl)URL.revokeObjectURL(objectUrl);canvas.width=canvas.height=0}}
+async function uploadFoto(file,date,pose){if(!SBC||!SBU||fotoBusy||fotosLoading||!fotosLoaded||!okIso(date)||!FOTO_POSES[pose])return;
+  fotoBusy=true;fotoStatus('Subiendo…');renderFotos();
+  try{const blob=await compressFoto(file),ext=blob.type==='image/webp'?'webp':'jpg',path=`${SBU}/${date}_${pose}.${ext}`,bucket=SBC.storage.from('fotos');
+    const {error}=await bucket.upload(path,blob,{upsert:true,contentType:blob.type,cacheControl:'0'});if(error)throw error;
+    fotoRevision++;fotoUrls.delete(path);const others=fotos.filter(x=>x.date===date&&x.pose===pose&&x.path!==path).map(x=>x.path);
+    // La versión anterior se elimina únicamente después de confirmar la subida.
+    let cleanupError;try{if(others.length){const {error}=await bucket.remove(others);cleanupError=error;for(const p of others)fotoUrls.delete(p)}}finally{await loadFotos()}
+    if(cleanupError)throw new Error('La foto se subió, pero no se pudo borrar la versión anterior. Intenta cambiarla otra vez.');
+    fotoStatus(`Foto de ${FOTO_POSES[pose].toLowerCase()} guardada · ${fotoDate(date)}.`,'ok');
+  }catch(e){fotoStatus('No se completó la subida: '+(e.message||'revisa tu conexión.'),'bad')}
+  finally{fotoBusy=false;renderFotos()}}
+async function deleteFoto(date,pose){if(!SBC||!SBU||fotoBusy||fotosLoading||!fotosLoaded)return;
+  const paths=fotos.filter(x=>x.date===date&&x.pose===pose).map(x=>x.path);if(!paths.length||!confirm(`¿Borrar la foto de ${FOTO_POSES[pose].toLowerCase()} del ${fotoDate(date)}?`))return;
+  fotoBusy=true;fotoStatus('Borrando…');renderFotos();
+  try{const {error}=await SBC.storage.from('fotos').remove(paths);if(error)throw error;fotoRevision++;for(const p of paths)fotoUrls.delete(p);await loadFotos();fotoStatus('Foto borrada.','ok')}
+  catch(e){fotoStatus('No se completó el borrado: '+(e.message||'revisa tu conexión.'),'bad')}
+  finally{fotoBusy=false;renderFotos()}}
+async function openFoto(path){const entry=fotos.find(x=>x.path===path);if(!entry)return;
+  try{await signFotos([path]);const url=fotoUrl(path);if(!url)return;const title=`${FOTO_POSES[entry.pose]} · ${fotoDate(entry.date)}`;$('#fotoViewerTitle').textContent=title;$('#fotoViewerImg').alt=title;$('#fotoViewerImg').src=url;if(!$('#fotoViewer').open)$('#fotoViewer').showModal()}
+  catch(e){fotoStatus('No se pudo abrir la foto: '+(e.message||'revisa tu conexión.'),'bad')}}
+$('#verGuiaMed').addEventListener('click',()=>{$('#guiaMed').focus({preventScroll:true});$('#guiaMed').scrollIntoView({behavior:motion()?'smooth':'auto',block:'start'})});
+$('#fotoViewerClose').addEventListener('click',()=>$('#fotoViewer').close());
+$('#fotoViewer').addEventListener('close',()=>{$('#fotoViewerImg').removeAttribute('src');$('#fotoViewerImg').alt=''});
+$('#fotosCard').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.fotoDate){fM.elements.fecha.value=b.dataset.fotoDate;fM.elements.fecha.dispatchEvent(new Event('change',{bubbles:true}))}
+  else if(b.dataset.fotoPose){fotoPose=b.dataset.fotoPose;renderFotos()}
+  else if(b.dataset.fotoOpen)openFoto(b.dataset.fotoOpen);
+  else if(b.dataset.fotoAdd&&!fotoBusy&&!fotosLoading&&fotosLoaded){fotoPick={date:mDate,pose:b.dataset.fotoAdd};$('#fotoInput').value='';$('#fotoInput').click()}
+  else if(b.dataset.fotoDelete)deleteFoto(mDate,b.dataset.fotoDelete);
+  else if(b.hasAttribute('data-foto-retry'))refreshFotos()});
+$('#fotosCard').addEventListener('change',e=>{if(e.target.id==='fotoBefore'){fotoBefore=e.target.value;renderFotos()}else if(e.target.id==='fotoAfter'){fotoAfter=e.target.value;renderFotos()}});
+$('#fotoInput').addEventListener('change',e=>{const file=e.target.files[0],pick=fotoPick;fotoPick=null;e.target.value='';if(file&&pick)uploadFoto(file,pick.date,pick.pose)});
+// Renueva la caché al volver a la app y durante sesiones largas, sin repetir el listado.
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&SBC&&SBU)renderFotos()});
+setInterval(()=>{if(document.visibilityState==='visible'&&SBC&&SBU)renderFotos()},5*60*1000);
 
 function renderMedTab(){const arr=sorted(S.medidas),b=arr.length?arr[0][1]:null;
   const row=(k,m,cls="")=>{const bf=navy(m);return `<tr${cls}><td>${k}</td><td class="n">${nf(m.peso)}</td><td class="n">${nf(m.cintura)}</td><td class="n">${nf(m.abdomen)}</td><td class="n">${nf(m.cuello)}</td><td class="n">${nf(m.pecho)}</td><td class="n">${nf(m.brazo_con)}</td><td class="n">${nf(m.muslo)}</td><td class="n">${isNum(m.cintura)?(m.cintura/prof.altura).toFixed(2):"—"}</td><td class="n">${bf==null?"—":bf.toFixed(1)}</td><td class="n">${bf!=null&&isNum(m.peso)?(m.peso*(1-bf/100)).toFixed(1):"—"}</td></tr>`};
@@ -656,7 +763,7 @@ async function authStart(){
 
 (async()=>{
   if(window.claude&&window.claude.use){try{db=await window.claude.use("db")}catch(e){db=null}} /* solo pruebas locales con base simulada */
-  else{try{const a=await authStart();if(a)db=sbDb(a.sb,a.uid)}catch(e){db=null}}
+  else{try{const a=await authStart();if(a&&a.sb&&a.uid){SBC=a.sb;SBU=a.uid;db=sbDb(a.sb,a.uid);void refreshFotos()}}catch(e){db=null}}
   if(!db){setSt("Sin conexión a la base: revisa tu internet e inicia sesión.","bad");return}
   setSt("Cargando tus datos…");let pend=4;
   const timer=setTimeout(()=>setSt("Tus datos tardan en llegar; revisa la conexión. Lo que ves puede estar desactualizado.","bad"),10000);
