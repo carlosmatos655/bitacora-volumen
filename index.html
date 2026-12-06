@@ -58,6 +58,23 @@
 .med-sheet-cues{display:grid;gap:12px;margin:0 0 16px}.med-sheet-cues div{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px}.med-sheet-cues dt{font-weight:600}.med-sheet-cues dd{margin:0;color:var(--tx2)}.med-sheet-actions{display:grid;gap:8px}.med-sheet-actions .btn{width:100%;font-size:14px}.med-sheet-link{min-height:44px;padding:10px 4px;border:0;background:transparent;color:var(--org);font-size:14px;text-decoration:underline;text-underline-offset:4px}.med-sheet-nav{display:flex;justify-content:space-between;gap:8px;margin-top:16px;border-top:1px solid var(--line);padding-top:12px}.med-sheet-nav .btn{min-height:44px;padding:10px 14px}
 @media(min-width:768px){#medSheet{inset:0;margin:auto;height:fit-content;border-bottom:1px solid var(--line);border-radius:24px;padding-bottom:18px}}
 @media(prefers-reduced-motion:reduce){.med-tape-draw{animation:none}}
+/* Semana completa: cabecera fija, tabla desplazable y porcionado */
+#verSemana{min-height:44px;max-width:100%;margin-bottom:16px}
+#weekSheet{position:fixed;inset:0;margin:0;width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;padding:0;border:0;background:var(--s1);color:var(--tx);overflow:hidden;font-size:14px}
+#weekSheet[open]{display:flex;flex-direction:column}#weekSheet::backdrop{background:var(--s1)}body:has(#weekSheet[open]){overflow:hidden}
+.week-sheet-head{display:flex;align-items:center;gap:12px;flex:none;padding:calc(16px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 16px max(16px,env(safe-area-inset-left));border-bottom:1px solid var(--line);background:var(--s1)}
+.week-sheet-head>div{flex:1}.week-sheet-head h2{margin:0;font-size:26px}.week-sheet-head p{margin:6px 0 0;font-size:12px;color:var(--tx2)}.week-sheet-head .icon-button{flex:none}
+.week-sheet-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:16px max(12px,env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.week-table-wrap{max-height:65vh;max-height:65dvh;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:12px;position:relative;isolation:isolate}
+.week-table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;text-align:left}
+.week-table th,.week-table td{padding:10px 12px;vertical-align:top;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--s1)}
+.week-table thead th{position:sticky;top:0;z-index:2;background:var(--s2);font-size:12px}
+.week-table th{white-space:normal;overflow-wrap:break-word}.week-table th:first-child{position:sticky;left:0;min-width:96px;width:96px;max-width:110px;z-index:1}.week-table thead th:first-child{z-index:3}
+.week-table td:not(:last-child),.week-table thead th:not(:first-child):not(:last-child){min-width:170px}.week-table td:last-child{min-width:110px}
+.week-table th:last-child,.week-table td:last-child{border-right:0}.week-table tbody tr:last-child>*{border-bottom:0}
+.week-table small{display:block;font-size:12px;color:var(--tx2);font-weight:400}.week-table th strong{display:block}.week-table .week-today>*{background:var(--s2)}.week-table th[aria-current=date]{box-shadow:inset 3px 0 var(--org)}
+.week-meal+.week-meal{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.week-meal ul{list-style:none;margin:8px 0;padding:0}.week-meal li+li{margin-top:4px}.week-meat{color:var(--org)}
+.week-portions{margin-top:20px}.week-portions h3{margin-bottom:12px}.week-portions ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}.week-portions li{font-size:14px;overflow-wrap:anywhere}.week-portions .week-meat-totals{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line);color:var(--org);font-weight:600}
 /* Registro rápido compacto y acciones de edición */
 .save-dock{display:flex;gap:8px}.save-dock .btn{flex:1;width:auto;min-height:48px;padding:12px 16px}
 #quickFields .quick-grid{grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
@@ -156,6 +173,10 @@
     <li>Pichangas: mejor jueves o domingo. Evita martes, viernes y sábado por la noche.</li></ul></div>
 </section>
 </main>
+<dialog id="weekSheet" aria-labelledby="weekSheetTitle">
+  <div class="week-sheet-head"><div><h2 id="weekSheetTitle">Semana completa</h2><p id="weekSheetAverage"></p></div><button type="button" class="icon-button" id="weekSheetClose" aria-label="Cerrar" autofocus></button></div>
+  <div class="week-sheet-body" id="weekSheetContent"></div>
+</dialog>
 <div id="restTimer" class="rest-timer" hidden><span class="timer-label"><svg class="icon" aria-hidden="true"><use href="#i-timer"></use></svg> <span id="restTime" role="timer">00:00</span></span><button type="button" id="restAdd">+15 s</button><button type="button" id="restSkip">Saltar</button><span id="restLive" class="sr-only" aria-live="polite"></span></div>
 <div class="save-dock" id="saveDock" hidden><button type="button" id="bDiscard" class="btn sec">Descartar</button><button type="submit" form="fHoy" id="bHoy" class="btn" hidden><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Guardar</button><button type="submit" form="fGym" id="bGym" class="btn" hidden><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Guardar</button><button type="submit" form="fMed" id="bMed" class="btn" hidden><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Guardar</button></div>
 <nav class="tabs" aria-label="Secciones"><a href="#hoy" data-v="hoy"><svg class="icon" aria-hidden="true"><use href="#i-sun"></use></svg><span>Hoy</span></a><a href="#gym" data-v="gym"><svg class="icon" aria-hidden="true"><use href="#i-gym"></use></svg><span>Gym</span></a><a href="#medidas" data-v="medidas"><svg class="icon" aria-hidden="true"><use href="#i-ruler"></use></svg><span>Medidas</span></a><a href="#progreso" data-v="progreso"><svg class="icon" aria-hidden="true"><use href="#i-trend"></use></svg><span>Progreso</span></a><a href="#plan" data-v="plan"><svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg><span>Plan</span></a></nav>
@@ -765,7 +786,7 @@ $('#compras').addEventListener('click',e=>{const wk=semKey(),ok=new Set(okList(w
 /* ---------- PLAN ---------- */
 let pDia=dia(todayIso());
 const ORD=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
-function renderMenu(p){const kcal=isNum(p.k)?p.k:0,prot=isNum(p.p)?p.p:0,proteinShare=kcal>0?clamp(prot*4/kcal*100,0,100):0;$('#planMenu').innerHTML=`<h2>${icon('food')} Tu menú</h2><div class="nutrition-total"><div class="row"><span class="big sp">${esc(p.k??'—')} <small>kcal</small></span><strong>${esc(p.p??'—')} g proteína</strong></div><div class="macro-bar" role="img" aria-label="Proteína: ${Math.round(proteinShare)} por ciento de las calorías"><i style="width:${proteinShare}%"></i><i></i></div><small>Proteína · ${Math.round(proteinShare)}% de kcal / resto de energía</small></div>`+(Array.isArray(p.meals)?p.meals:[]).filter(Boolean).map(m=>`<article class="meal"><time>${esc(m.h)}</time><div class="meal-body"><div class="meal-content"><h3>${esc(m.n)}</h3><small>${esc(m.k)} kcal · ${esc(m.p)} g proteína</small><ul>${(Array.isArray(m.it)?m.it:[]).filter(Array.isArray).map(([a,g,c])=>`<li>${esc(c)}<span>${esc(a)} · ${esc(g)} g</span></li>`).join('')}</ul></div></div></article>`).join('')}
+function renderMenu(p){const kcal=isNum(p.k)?p.k:0,prot=isNum(p.p)?p.p:0,proteinShare=kcal>0?clamp(prot*4/kcal*100,0,100):0;$('#planMenu').innerHTML=`<h2>${icon('food')} Tu menú</h2><button type="button" class="btn sec" id="verSemana" aria-haspopup="dialog" aria-controls="weekSheet">${icon('calendar')} Semana completa</button><div class="nutrition-total"><div class="row"><span class="big sp">${esc(p.k??'—')} <small>kcal</small></span><strong>${esc(p.p??'—')} g proteína</strong></div><div class="macro-bar" role="img" aria-label="Proteína: ${Math.round(proteinShare)} por ciento de las calorías"><i style="width:${proteinShare}%"></i><i></i></div><small>Proteína · ${Math.round(proteinShare)}% de kcal / resto de energía</small></div>`+(Array.isArray(p.meals)?p.meals:[]).filter(Boolean).map(m=>`<article class="meal"><time>${esc(m.h)}</time><div class="meal-body"><div class="meal-content"><h3>${esc(m.n)}</h3><small>${esc(m.k)} kcal · ${esc(m.p)} g proteína</small><ul>${(Array.isArray(m.it)?m.it:[]).filter(Array.isArray).map(([a,g,c])=>`<li>${esc(c)}<span>${esc(a)} · ${esc(g)} g</span></li>`).join('')}</ul></div></div></article>`).join('')}
 function renderPlan(){const carousel=$('#chips'),scroll=carousel.scrollLeft;carousel.innerHTML=ORD.map(d=>{const p=PLAN[d]||{},s=RUT[p.gym]?p.gym:'Descanso';return `<button type="button" class="day-card" data-d="${esc(d)}" aria-pressed="${d===pDia}">${imageTag(imgFor(s,d))}<span><b>${esc(d)}</b><small>${esc(p.gym||'Descanso')}</small></span></button>`}).join('');carousel.scrollLeft=scroll;
   const p=PLAN[pDia]||{gym:"Descanso",lugar:"—",hgym:"—",noche:"—",meals:[]};$("#planCtx").textContent=`${p.lugar} · Gym: ${p.gym}${p.hgym!=="—"?" ("+p.hgym+")":""} · Noche: ${p.noche}`;
   const r=RUT[p.gym];let h=`<h3>${esc(p.gym)}</h3>`;
@@ -775,6 +796,66 @@ function renderPlan(){const carousel=$('#chips'),scroll=carousel.scrollLeft;caro
   $("#planRut").innerHTML=h;
   renderMenu(p);
 }
+
+const SHORT={
+  'Pechuga de pollo cocida':'pollo','Pescado blanco cocido (tilapia/merluza)':'tilapia','Carne molida magra cocida':'carne molida','Bistec de res cocido':'bistec',
+  'Huevo entero':'huevo','Atún en agua (escurrido)':'atún','Queso fresco':'queso fresco','Yogur griego natural':'yogur griego','Leche descremada':'leche',
+  'Arroz blanco cocido':'arroz','Fideos cocidos':'tallarines','Papa sancochada':'papa','Camote sancochado':'camote','Yuca sancochada':'yuca','Menestra cocida (lentejas/frejoles)':'menestra',
+  'Avena en hojuelas (seca)':'avena','Pan francés':'pan francés','Pan integral de molde':'pan integral','Canchita serrana':'canchita',
+  'Plátano de seda':'plátano','Papaya':'papaya','Mandarina':'mandarina','Naranja':'naranja','Granadilla (pulpa)':'granadilla','Palta':'palta',
+  'Mantequilla de maní':'mantequilla de maní','Aceite de oliva':'aceite'
+};
+const WEEK_MEATS=new Set(['Pechuga de pollo cocida','Pescado blanco cocido (tilapia/merluza)','Carne molida magra cocida','Bistec de res cocido']);
+const WEEK_COLS=['Desayuno','Media mañana','Almuerzo','Media tarde','Pre-entreno','Cena'];
+const weekSheet=$('#weekSheet'),weekNum=n=>isNum(n)?n.toLocaleString('es-PE'):'—';
+function weekMealColumn(name){const n=normTxt(name).trim();
+  if(n.startsWith('desayuno'))return 0;
+  if(n.includes('media manana'))return 1;
+  if(n.startsWith('almuerzo'))return 2;
+  if(n.includes('pre-'))return 4;
+  if(n.includes('media tarde'))return 3;
+  if(n.startsWith('cena'))return 5;
+  return -1}
+function weekRawGrams(n,g,desc){if(!WEEK_MEATS.has(n))return null;
+  const text=String(desc??''),raw=text.match(/(\d+(?:[.,]\d+)?)\s*g\s+en\s+crudo/i);
+  if(raw)return Number(raw[1].replace(',','.'));
+  // La descripción manda; el factor se usa únicamente si no indica peso en crudo.
+  if(/en\s+crudo/i.test(text))return null;
+  const factor=COMPRA[n]?.[1];return isNum(g)&&isNum(factor)?Math.round(g*factor/5)*5:null}
+function weekFood([n,g,desc]){const key=normTxt(n),juice=key.startsWith('jugo'),milk=key.startsWith('leche');
+  const fruit=String(desc??'').match(/\(([^)]+)\)/)?.[1];
+  const name=juice?(fruit?'jugo de '+fruit.toLowerCase():'jugo'):key.startsWith('ensalada')?'ensalada':SHORT[n]||String(n??'').toLowerCase();
+  const label=esc(`${weekNum(g)} ${juice||milk?'ml':'g'} ${name}`);
+  if(!WEEK_MEATS.has(n))return `<li>${label}</li>`;
+  return `<li><strong class="week-meat">${label}</strong><small>${esc(weekNum(weekRawGrams(n,g,desc)))} g en crudo</small></li>`}
+function weekMeal(m){return `<div class="week-meal"><small>${esc(m.h)} · ${esc(m.n)}</small><ul>${(Array.isArray(m.it)?m.it:[]).filter(Array.isArray).map(weekFood).join('')}</ul><small>${esc(weekNum(m.k))} kcal · ${esc(weekNum(m.p))} g prot</small></div>`}
+function renderWeekSheet(){const today=dia(todayIso()),totals=new Map(),portions=[];
+  const days=ORD.map(d=>PLAN[d]).filter(Boolean),average=key=>{const value=avg(days.map(p=>p[key]));return weekNum(isNum(value)?Math.round(value):null)};
+  $('#weekSheetAverage').innerHTML=`Promedio ${esc(average('k'))} kcal · ${esc(average('p'))} g proteína`;
+  const rows=ORD.map(d=>{const p=PLAN[d]||{},groups=WEEK_COLS.map(()=>[]);
+    for(const m of (Array.isArray(p.meals)?p.meals:[]).filter(Boolean)){
+      const col=weekMealColumn(m.n);if(col>=0)groups[col].push(m);
+      for(const [n,g,desc] of (Array.isArray(m.it)?m.it:[]).filter(Array.isArray)){
+        const raw=weekRawGrams(n,g,desc);if(raw===null)continue;
+        portions.push(`<li>${esc(d.slice(0,3))} · ${esc(m.n)} · ${esc(SHORT[n])} ${esc(weekNum(raw))} g</li>`);
+        totals.set(n,(totals.get(n)||0)+raw)
+      }
+    }
+    return `<tr${d===today?' class="week-today"':''}><th scope="row"${d===today?' aria-current="date"':''}><strong>${esc(d)}</strong><small>${esc(p.lugar)}</small><small>${esc(p.gym)}</small></th>${groups.map(ms=>`<td>${ms.length?ms.map(weekMeal).join(''):'<span class="muted">—</span>'}</td>`).join('')}<td><strong>${esc(weekNum(p.k))} kcal</strong><small>${esc(weekNum(p.p))} g proteína</small></td></tr>`
+  }).join('');
+  const totalList=[...totals].map(([n,g])=>{const name=SHORT[n];return `<li>${esc(name.charAt(0).toUpperCase()+name.slice(1))} ${esc(weekNum(g))} g</li>`}).join('');
+  $('#weekSheetContent').innerHTML=`<div class="week-table-wrap" tabindex="0" role="region" aria-label="Menú semanal, desplázate para ver todas las comidas y días"><table class="week-table"><caption class="sr-only">Menú de lunes a domingo, con comidas, cantidades y totales diarios</caption><thead><tr>${['Día',...WEEK_COLS,'Total'].map(n=>`<th scope="col">${esc(n)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div><section class="week-portions" aria-labelledby="weekPortionsTitle"><h3 id="weekPortionsTitle">Carnes en crudo para porcionar</h3><ul>${portions.join('')}</ul><h4>Totales de la semana por carne</h4><ul class="week-meat-totals">${totalList}</ul></section>`;
+  $('#weekSheetContent').scrollTop=0}
+function openWeekSheet(){renderWeekSheet();weekSheet.showModal();
+  requestAnimationFrame(()=>{if(!weekSheet.open)return;const wrap=$('.week-table-wrap',weekSheet),today=$('[aria-current="date"]',wrap),head=$('thead',wrap);
+    if(today)wrap.scrollTo({left:0,top:Math.max(0,today.getBoundingClientRect().top-wrap.getBoundingClientRect().top+wrap.scrollTop-head.getBoundingClientRect().height-wrap.clientTop),behavior:motion()?'smooth':'auto'})
+  })}
+function closeWeekSheet(){weekSheet.close()}
+$('#weekSheetClose').innerHTML=icon('x');
+$('#weekSheetClose').addEventListener('click',closeWeekSheet);
+weekSheet.addEventListener('cancel',e=>{e.preventDefault();closeWeekSheet()});
+weekSheet.addEventListener('close',()=>{if(!weekSheet.open)$('#verSemana')?.focus({preventScroll:true})});
+$('#planMenu').addEventListener('click',e=>{if(e.target.closest('#verSemana'))openWeekSheet()});
 
 function selectPlan(day,focus=false){pDia=day;renderPlan();const b=$('#chips [aria-pressed=true]');b.scrollIntoView({behavior:motion()?'smooth':'auto',block:'nearest',inline:'center'});if(focus)b.focus({preventScroll:true})}
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)selectPlan(b.dataset.d,true)});
