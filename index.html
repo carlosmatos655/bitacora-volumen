@@ -295,10 +295,10 @@ function fillForm(f,d){d=d||{};for(const el of f.elements){const n=el.name;if(!n
    cierra recién cuando la base confirma: un cierre, un error o una caída de señal no pierden lo escrito.
    diario/FECHA y medidas/FECHA guardan solo los campos que cambiaste; gym/FECHA/SESIÓN, la sesión completa
    (ya subida queda marcada con ok unos días, para poder seguir sin señal). */
-const DR='bitacora-draft|',drafts=new Map(),listas=new Set(),enviados=new Map(),prVistos=new Set();
+const COPIA='bitacora-datos',DR='bitacora-draft|',drafts=new Map(),listas=new Set(),enviados=new Map(),prVistos=new Set();
 let copiaOk=true,syncT=null,syncP=null,syncOtra=false,syncMal='',fallos=0,ultimoOk='',autoT=null,saltado=false,releer=false;
 const ahora=()=>new Date().toISOString();
-function drSet(k,v){drafts.set(k,v);try{localStorage.setItem(DR+k,JSON.stringify(v));copiaOk=true}catch(e){copiaOk=false}}
+function drSet(k,v){drafts.set(k,v);const t=JSON.stringify(v);try{try{localStorage.setItem(DR+k,t)}catch(e){localStorage.removeItem(COPIA);localStorage.setItem(DR+k,t)}copiaOk=true}catch(e){copiaOk=false}}
 function drDel(k){drafts.delete(k);try{localStorage.removeItem(DR+k)}catch(e){}}
 try{for(const k of Object.keys(localStorage).filter(k=>k.startsWith(DR))){let v=null;try{v=JSON.parse(localStorage.getItem(k))}catch(e){}
   if(!v||typeof v!=='object'||(v.ok&&k.split('/')[1]<isoOf(dn(todayIso())-7)))localStorage.removeItem(k);else drafts.set(k.slice(DR.length),v)}}catch(e){copiaOk=false}
@@ -311,7 +311,8 @@ const otraSesion=d=>{const x=S.gym.get(d.o.fecha);return conSeries(x)&&x.sesion!
 const enEspera=(k,d)=>k.startsWith('gym/')&&(otraSesion(d)||(!conSeries(d.o)&&!S.gym.has(d.o.fecha)));
 const ocupado=f=>{const a=document.activeElement;return !!a&&f.contains(a)&&a.matches('input:not([type=checkbox]),textarea')};
 function armar(k,d){const [col,id]=k.split('/'),srv=S[col].get(id);
-  if(col!=='gym')return {o:{...(srv||{}),...d.campos,fecha:id,ts:ahora()}};
+  if(col==='compras')return {o:{...d.campos,ts:ahora()}};
+  if(col!=='gym')return {o:{...(srv||(isNum(d.peso)?{peso:d.peso}:{})),...d.campos,fecha:id,ts:ahora()}};
   const o={...d.o,ts:ahora()};let mezcla=false;
   /* La base cambió desde otro equipo: se conservan las series y ejercicios que aquí no están */
   if(srv&&srv.sesion===o.sesion&&srv.ts!==d.base){const antes=canon(o);
@@ -319,6 +320,7 @@ function armar(k,d){const [col,id]=k.split('/'),srv=S[col].get(id);
     o.ej.push(...list(srv.ej).filter(x=>!o.ej.some(e=>e.n===x.n)));o.notas=o.notas||srv.notas||'';mezcla=canon(o)!==antes}
   return {o,mezcla}}
 function confirmado(k,d,o,mezcla){const [col,id]=k.split('/'),igual=drafts.get(k)===d;enviados.set(col+'/'+id,o);S[col].set(id,o);
+  if(col==='compras'){if(igual)drDel(k);renderCompras();return}
   if(col!=='gym'){if(igual)drDel(k);const hoy=col==='diario';if(id===(hoy?hoyDate:mDate)){Object.assign(hoy?hBase:mBase,d.campos);anotar(col)}return}
   if(igual)drSet(k,{o,base:o.ts,ok:true});else if(!mezcla&&drafts.has(k))drSet(k,{...drafts.get(k),base:o.ts});
   if(k===gKey()){if(mezcla)buildGym();else{gBase=o.ts;gymChanged()}}
@@ -345,8 +347,9 @@ function pintarAuto(){const p=pendientes(),activos=p.filter(([k,d])=>!enEspera(k
 /* Hoy y Medidas: compara el formulario con lo guardado y deja anotados solo los campos que cambiaron */
 function anotar(col){const hoy=col==='diario',f=hoy?fH:fM,base=hoy?hBase:mBase,id=hoy?hoyDate:mDate,k=col+'/'+id,o=readForm(f),c={};
   for(const n in o)if(JSON.stringify(o[n])!==JSON.stringify(base[n]))c[n]=o[n];
-  const hay=Object.keys(c).length>0;if(hay&&!hoy&&listas.has(col)&&!S.medidas.has(id)&&isNum(o.peso))c.peso=o.peso;
-  if(hay)drSet(k,{campos:c});else drDel(k);if(hoy)hoyDirty=hay;else mDirty=hay;if(hay)programar(2000);else pintarAuto();updateSave()}
+  const hay=Object.keys(c).length>0;
+  /* En una medición nueva también va el peso que el formulario propone */
+  if(hay)drSet(k,{campos:c,...(!hoy&&isNum(o.peso)?{peso:o.peso}:{})});else drDel(k);if(hoy)hoyDirty=hay;else mDirty=hay;if(hay)programar(2000);else pintarAuto();updateSave()}
 function avisarPR(o){if(live.open)return;const prs=prsOf(o,o.fecha).filter(x=>!prVistos.has(o.fecha+x));prs.forEach(x=>prVistos.add(o.fecha+x));if(prs.length)prToast(prs)}
 /* Botón Guardar: solo aparece si la subida falló o si hay que confirmar un reemplazo */
 async function guardarYa(k,btn){if(!pendiente(k))return;btn.disabled=true;updateSave();try{await sync()}finally{btn.disabled=false}
@@ -714,7 +717,7 @@ async function loadFotos(){if(!SBC||!SBU||fotosLoading)return;fotosLoading=true;
     fotos=(data||[]).flatMap(x=>{const m=/^(\d{4}-\d{2}-\d{2})_(frente|perfil|espalda)\.(webp|jpg|jpeg|png)$/.exec(x.name);return m&&okIso(m[1])?[{date:m[1],pose:m[2],path:`${SBU}/${x.name}`,updated:x.updated_at||x.created_at||''}]:[]}).sort((a,b)=>b.updated.localeCompare(a.updated)||a.path.localeCompare(b.path));
     if(!hadComparison){fotoBefore='';fotoAfter=''}const paths=new Set(fotos.map(x=>x.path));for(const path of fotoUrls.keys())if(!paths.has(path))fotoUrls.delete(path);fotosLoaded=true;
   }catch(e){fotosLoaded=false;throw e}finally{fotosLoading=false;renderFotos()}}
-async function refreshFotos(){fotoStatus('Cargando fotos…');try{await loadFotos();if($('#fotoStatus').className!=='muted bad')fotoStatus()}catch(e){fotoStatus('No se pudo cargar el listado: '+(e.message||'revisa tu conexión.'),'bad')}}
+async function refreshFotos(){fotoStatus('Cargando fotos…');try{await loadFotos();if($('#fotoStatus').className!=='muted bad')fotoStatus()}catch(e){if(navigator.onLine===false||/fetch|network|load failed/i.test(e.message||''))fotoStatus('Las fotos necesitan internet. Se cargan al volver la señal.');else fotoStatus('No se pudo cargar el listado: '+(e.message||'revisa tu conexión.'),'bad')}}
 async function compressFoto(file){let source,objectUrl;const canvas=document.createElement('canvas');
   try{if(typeof createImageBitmap==='function'){try{source=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){/* El decodificador de <img> cubre formatos adicionales de Safari. */}}
     if(!source){objectUrl=URL.createObjectURL(file);source=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('No se pudo leer la imagen. Prueba con JPG, PNG o WebP.'));img.src=objectUrl})}
@@ -1016,7 +1019,7 @@ function fmtCompra(x){
   if(x.un==='ml')return Math.ceil(x.g/10)*10+' ml';
   if(x.ug){const n=Math.ceil(x.g/x.ug-.15);return x.un==='und'?'×'+n:n+' '+x.un+(n>1?'s':'')}
   return x.g<1000?Math.ceil(x.g/50)*50+' g':(Math.ceil(x.g/100)/10).toLocaleString('es-PE')+' kg'}
-const okList=wk=>{const v=(S.compras.get(wk)||{}).ok;return Array.isArray(v)?v.filter(x=>typeof x==='string'):[]};
+const okList=wk=>{const d=drafts.get('compras/'+wk),v=(d?d.campos:S.compras.get(wk)||{}).ok;return Array.isArray(v)?v.filter(x=>typeof x==='string'):[]};
 const semKey=()=>{const t=todayIso();return isoOf(dn(t)-ORD.indexOf(dia(t)))};
 function renderCompras(){const wk=comprasKey(),ok=new Set(okList(wk)),L=listaCompras(),hechos=L.filter(x=>ok.has(x.nm)).length,root=$('#compras'),focused=root.contains(document.activeElement)?document.activeElement:null,focusBuy=focused?.dataset.buy,focusReset=focused?.hasAttribute('data-buy-reset'),focusToggle=focused?.matches('.fold-toggle');let cat='',h='';
   for(const x of L){if(x.cat!==cat){cat=x.cat;const group=L.filter(p=>p.cat===cat),count=group.filter(p=>ok.has(p.nm)).length;h+=`<h4 class="buy-cat" style="${compraStyle(cat)}"><span class="buy-dot" aria-hidden="true"></span>${esc(cat)} · ${count}/${group.length}</h4><div class="buy-cat-bar" style="${compraStyle(cat)}" aria-hidden="true"><i style="transform:scaleX(${count/group.length})"></i></div>`}
@@ -1025,9 +1028,8 @@ function renderCompras(){const wk=comprasKey(),ok=new Set(okList(wk)),L=listaCom
   const summary=`Semana del ${esc(fD(wk))} · ${hechos} de ${L.length} listos${L.length&&hechos===L.length?`<br><span class="fold-chip fold-complete">${icon('check')} Completa</span>`:''}`,body=`<p class="muted">Semana del ${esc(fD(wk))} · ${hechos} de ${L.length} listos. Cantidades en crudo, como se compran.</p><div class="buy-bar"><i style="transform:scaleX(${L.length?hechos/L.length:0})"></i></div><div class="buy-reset"><button type="button" class="btn sec" data-buy-reset ${hechos?'':'hidden'}>Desmarcar</button></div>${h}<p class="muted" style="margin-top:12px">Lo fresco (pollo, pescado, fruta, verdura) cómpralo en 2 tandas: fin de semana y miércoles. Arroz, avena, menestras, maní y aceite duran varias semanas.</p>`;
   root.innerHTML=foldCard('compras','Lista de compras','food',summary,hechos,L.length,body);restoreFold($('.fold-toggle',root),comprasOpen);
   if(focused){const next=focusBuy?$$('[data-buy]',root).find(b=>b.dataset.buy===focusBuy):focusReset&&hechos?$('[data-buy-reset]',root):focusReset||focusToggle?$('.fold-toggle',root):null;next?.focus({preventScroll:true})}}
-async function saveCompras(ok){const wk=comprasKey(),previous=new Set(okList(wk));S.compras.set(wk,{ok:[...ok]});renderCompras();for(const row of $$('#compras [data-buy]'))if(ok.has(row.dataset.buy)&&!previous.has(row.dataset.buy))drawCheck($('.bx',row));
-  if(!db){setSt('Sin conexión a la base: revisa tu internet e inicia sesión.','bad');return}
-  try{await db.doc('compras/'+wk).set({ok:[...ok],ts:new Date().toISOString()})}catch(e){setSt('No se guardó la lista ('+((e&&e.code)||'error')+').','bad')}}
+function saveCompras(ok){const wk=comprasKey(),previous=new Set(okList(wk));drSet('compras/'+wk,{campos:{ok:[...ok]}});programar(800);renderCompras();for(const row of $$('#compras [data-buy]'))if(ok.has(row.dataset.buy)&&!previous.has(row.dataset.buy))drawCheck($('.bx',row));
+  if(!db){setSt('Sin conexión a la base: revisa tu internet e inicia sesión.','bad');return}}
 $('#compras').addEventListener('click',e=>{const wk=comprasKey(),ok=new Set(okList(wk));
   if(e.target.closest('[data-buy-reset]')){saveCompras(new Set());return}
   const b=e.target.closest('[data-buy]');if(!b)return;const n=b.dataset.buy;ok.has(n)?ok.delete(n):ok.add(n);saveCompras(ok)});
@@ -1136,31 +1138,40 @@ renderPlan();renderCompras();renderAll();route();
 /* Llave publicable: va en el cliente por diseño; la seguridad la dan las reglas RLS (cada usuario solo ve sus filas). */
 const SB_URL='https://vvnwqgttmupopmricinu.supabase.co',SB_KEY='sb_publishable_O_aZFnRz5-_UtSzYtgEyoQ_BEhMKdAg';
 /* Misma interfaz que usaba la app: doc(path).set / doc(path).onSnapshot / collection(col).onSnapshot */
-function sbDb(sb,uid){const cache=new Map(),subs=[];let loaded=false;
+function sbDb(sb,uid){const cache=new Map(),subs=[];let loaded=false,local=false,copiaT=null;
+  /* Copia de lectura en este equipo: sin internet se ven los últimos datos descargados (pesos, récords, notas) */
+  function copiar(){clearTimeout(copiaT);copiaT=setTimeout(()=>{try{localStorage.setItem(COPIA,JSON.stringify({uid,rows:[...cache].flatMap(([col,mm])=>[...mm].map(([id,data])=>({col,id,data})))}))}catch(e){try{localStorage.removeItem(COPIA)}catch(x){}}},300)}
   const m=c=>{if(!cache.has(c))cache.set(c,new Map());return cache.get(c)};
   const fire=s=>{const mm=m(s.col);if(s.id!=null){const d=mm.get(s.id);s.cb({exists:d!==undefined,data:()=>d})}
-    else s.cb({docs:[...mm].map(([id,d])=>({id,exists:true,data:()=>d})),metadata:{fromCache:false}})};
-  const emit=c=>{if(loaded)for(const s of subs.slice())if(s.col===c)fire(s)};
-  const put=r=>{m(r.col).set(r.id,r.data||{});emit(r.col)};
+    else s.cb({docs:[...mm].map(([id,d])=>({id,exists:true,data:()=>d})),metadata:{fromCache:!loaded}})};
+  try{const v=JSON.parse(localStorage.getItem(COPIA));if(v&&v.uid===uid&&Array.isArray(v.rows)&&v.rows.length){for(const r of v.rows)m(r.col).set(r.id,r.data||{});local=true}}catch(e){}
+  /* Sin sesión vigente la base responde vacío en vez de error: no se lee ni se escribe hasta renovarla */
+  const conSesion=async()=>{const {data}=await sb.auth.getSession();if(data&&data.session)return;const x=new Error('sin sesión');x.code=haySesion()?'unavailable':'sesion';throw x};
+  const emit=c=>{if(loaded||local)for(const s of subs.slice())if(s.col===c)fire(s)};
+  const put=r=>{m(r.col).set(r.id,r.data||{});copiar();emit(r.col)};
   const errOf=e=>{const x=new Error((e&&e.message)||'error');x.code=/fetch|network|timeout|abort|load failed/i.test(x.message)?'unavailable':(e&&e.code)||'error';return x};
-  async function load(){const rows=[];
+  async function load(){await conSesion();const rows=[];
     for(let f=0;;f+=1000){const {data,error}=await sb.from('docs').select('col,id,data').range(f,f+999);if(error)throw errOf(error);rows.push(...data);if(data.length<1000)break}
-    cache.clear();for(const r of rows)m(r.col).set(r.id,r.data||{});loaded=true;for(const s of subs.slice())fire(s)}
-  const on=(col,id)=>cb=>{const s={col,id,cb};subs.push(s);if(loaded)fire(s);return()=>{const i=subs.indexOf(s);if(i>=0)subs.splice(i,1)}};
+    if(!rows.length&&[...cache.values()].some(x=>x.size))throw errOf({message:'respuesta vacía',code:'vacio'});
+    cache.clear();for(const r of rows)m(r.col).set(r.id,r.data||{});loaded=true;copiar();for(const s of subs.slice())fire(s)}
+  const on=(col,id)=>cb=>{const s={col,id,cb};subs.push(s);if(loaded||local)fire(s);return()=>{const i=subs.indexOf(s);if(i>=0)subs.splice(i,1)}};
   /* Tiempo real: lo que guardes en el iPhone aparece en la PC y al revés */
   sb.channel('docs-'+uid).on('postgres_changes',{event:'*',schema:'public',table:'docs',filter:'user_id=eq.'+uid},p=>{if(p.new&&p.new.col)put(p.new)}).subscribe();
   /* Al volver a la app (el iPhone duerme la conexión), recarga por si se perdió algún cambio */
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&loaded)load().catch(()=>{})});
-  return {load,collection:col=>({onSnapshot:on(col,null)}),
+  return {load,local,collection:col=>({onSnapshot:on(col,null)}),
     doc:path=>{const [col,id]=path.split('/');return {onSnapshot:on(col,id),
-      async set(obj){const corte=new AbortController(),t=setTimeout(()=>corte.abort(),14000);
+      async set(obj){await conSesion();const corte=new AbortController(),t=setTimeout(()=>corte.abort(),14000);
         try{const {error}=await sb.from('docs').upsert({user_id:uid,col,id,data:obj},{onConflict:'user_id,col,id'}).abortSignal(corte.signal);if(error)throw errOf(error)}finally{clearTimeout(t)}put({col,id,data:obj})}}}}}
+const haySesion=()=>{try{const g=JSON.parse(localStorage.getItem('bitacora-auth'));return g&&g.refresh_token&&g.user&&g.user.id||null}catch(e){return null}};
 /* Acceso con correo + contraseña (funciona dentro de la app instalada en el iPhone) */
 async function authStart(){
   if(!window.supabase||!window.supabase.createClient)return null;
   const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'bitacora-auth'}});
-  const {data:{session}}=await sb.auth.getSession();
+  /* Sin señal no se puede renovar la sesión, pero sigue guardada: se entra igual y se renueva al volver internet */
+  let session=null;try{session=(await conTope(sb.auth.getSession(),5000)).data.session}catch(e){}
   if(session)return {sb,uid:session.user.id};
+  const g=haySesion();if(g)return {sb,uid:g};
   return new Promise(res=>{const L=$('#login'),f=$('#lgForm'),msg=$('#lgMsg');L.hidden=false;setSt('Inicia sesión para ver tus datos.');
     const go=async nuevo=>{if(!f.reportValidity())return;const email=f.elements.email.value.trim().toLowerCase(),pass=f.elements.pass.value,cred={email,password: pass};
       for(const b of $$('button',f))b.disabled=true;
@@ -1187,9 +1198,23 @@ async function authStart(){
   sub("diario",S.diario);sub("gym",S.gym);sub("medidas",S.medidas);sub("revisiones",S.rev);
   db.doc("perfil/main").onSnapshot(s=>{const d=s.exists?s.data()||{}:{};prof={...DEF};for(const k of Object.keys(DEF))if(typeof d[k]===typeof DEF[k])prof[k]=d[k];sched()},()=>{});
   db.collection("compras").onSnapshot(snap=>{S.compras.clear();for(const d of snap.docs)if(d.exists)S.compras.set(d.id,d.data()||{});renderCompras()},()=>{});
-  if(db.load)db.load().catch(e=>{clearTimeout(timer);setSt("No se pudieron leer tus datos ("+((e&&e.code)||"error")+"). Revisa tu internet.","bad")});
+  /* Descarga inicial: si falla, se sigue con la copia del equipo y se reintenta */
+  let cargaT=null,cargando=false;
+  const sinRed=()=>{st.className='st';st.textContent='Sin conexión: '+(db.local?'ves lo último descargado. ':'')+'Lo que anotes queda en este equipo y sube al volver la señal.'};
+  if(navigator.onLine===false)sinRed();
+  const cargar=async()=>{clearTimeout(cargaT);if(cargando||listas.has('gym')||!db.load)return;cargando=true;
+    try{await conTope(db.load(),20000);if(SBU&&!fotos.length)void refreshFotos()}
+    catch(e){clearTimeout(timer);const c=(e&&e.code)||'error';
+      if(c==='sesion')setSt('Tu sesión venció. Cierra la app y ábrela de nuevo para entrar; lo que anotaste sigue en este equipo.','bad');
+      else if(db.local||c==='unavailable')sinRed();
+      else setSt('No se pudieron leer tus datos ('+c+'). Se reintenta solo.','bad');
+      if(c!=='sesion')cargaT=setTimeout(cargar,20000)}
+    finally{cargando=false}};
+  addEventListener('online',cargar);document.addEventListener('visibilitychange',()=>{if(!document.hidden)cargar()});cargar();
   if(pendientes().length)programar(0);
 })();
+/* Abrir sin internet: copia de la app en este equipo (no en las pruebas con datos simulados) */
+if('serviceWorker' in navigator&&!window.__store){navigator.serviceWorker.register('sw.js').catch(()=>{});try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}}
 }
 </script>
 </body>
